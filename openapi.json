@@ -3519,6 +3519,9 @@
             "schema": {
               "enum": [
                 "google_drive",
+                "onedrive",
+                "dropbox",
+                "box",
                 "slack"
               ],
               "type": "string"
@@ -3888,6 +3891,9 @@
               "type": "string",
               "enum": [
                 "google_drive",
+                "onedrive",
+                "dropbox",
+                "box",
                 "slack"
               ]
             }
@@ -5441,6 +5447,11 @@
             "example": 10,
             "minimum": 1,
             "maximum": 500
+          },
+          "affiliateReferral": {
+            "type": "string",
+            "description": "Optional Partners affiliate referral token (`slug.clickId` or `slug`).",
+            "maxLength": 128
           }
         },
         "required": [
@@ -5552,6 +5563,11 @@
             "example": 10,
             "minimum": 1,
             "maximum": 500
+          },
+          "affiliateReferral": {
+            "type": "string",
+            "description": "Optional Partners affiliate referral token (`slug.clickId` or `slug`).",
+            "maxLength": 128
           }
         },
         "required": [
@@ -7049,6 +7065,9 @@
             "type": "string",
             "enum": [
               "google_drive",
+              "onedrive",
+              "dropbox",
+              "box",
               "slack"
             ]
           },
@@ -7118,6 +7137,9 @@
             "type": "string",
             "enum": [
               "google_drive.archive",
+              "onedrive.archive",
+              "dropbox.archive",
+              "box.archive",
               "slack.notify"
             ]
           },
@@ -7171,6 +7193,9 @@
             "type": "string",
             "enum": [
               "google_drive",
+              "onedrive",
+              "dropbox",
+              "box",
               "slack"
             ]
           },
@@ -7235,6 +7260,9 @@
             "type": "string",
             "enum": [
               "google_drive",
+              "onedrive",
+              "dropbox",
+              "box",
               "slack"
             ]
           },
@@ -7347,6 +7375,9 @@
             "type": "string",
             "enum": [
               "google_drive.archive",
+              "onedrive.archive",
+              "dropbox.archive",
+              "box.archive",
               "slack.notify"
             ]
           },
@@ -7444,6 +7475,9 @@
             "type": "string",
             "enum": [
               "google_drive.archive",
+              "onedrive.archive",
+              "dropbox.archive",
+              "box.archive",
               "slack.notify"
             ]
           },
