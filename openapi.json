@@ -1657,6 +1657,39 @@
         ]
       }
     },
+    "/v1/templates/{templateId}/draft/pdf-upload": {
+      "post": {
+        "description": "Returns a presigned PUT URL for a key that belongs to the draft alone, so the published version's PDF is never overwritten. After uploading, PATCH the draft with `pdfReplaced: true` to point it at the new file.",
+        "operationId": "TemplateVersions_presignDraftPdfUpload",
+        "parameters": [
+          {
+            "name": "templateId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Presign an upload for a replacement draft PDF",
+        "tags": [
+          "Template Versions"
+        ]
+      }
+    },
     "/v1/templates/{templateId}/draft/publish": {
       "post": {
         "description": "Strict engine validation gate. Returns the published version; or throws RuleEngineException with structured diagnostics.",
