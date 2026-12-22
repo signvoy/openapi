@@ -1154,6 +1154,383 @@
         ]
       }
     },
+    "/v1/sign/{token}/attachments": {
+      "post": {
+        "description": "Checks the field, the per-field file count (5), the size (10 MB) and the type (PDF, PNG, JPG or DOCX), records a pending upload and returns a presigned PUT URL that accepts exactly the declared number of bytes. Call the confirm route once the upload finishes.",
+        "operationId": "SignerAttachments_requestUpload",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestAttachmentUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentUploadSlotDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body"
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          },
+          "403": {
+            "description": "Recipient's role does not permit attaching files"
+          },
+          "409": {
+            "description": "`ATTACHMENTS_CLOSED`: the document is not out for signing, or this recipient has already finished"
+          },
+          "422": {
+            "description": "`ATTACHMENT_FIELD_INVALID`, `TOO_MANY_ATTACHMENTS`, `ATTACHMENT_TOO_LARGE`, `ATTACHMENT_TYPE_NOT_ALLOWED` or `ATTACHMENT_UPLOAD_INVALID` (empty file)"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Request an attachment upload slot",
+        "tags": [
+          "Signing"
+        ]
+      },
+      "get": {
+        "description": "Your own pending and confirmed uploads on this document. Other recipients' files are never listed.",
+        "operationId": "SignerAttachments_listOwn",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttachmentDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          }
+        },
+        "summary": "List your attachments",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/v1/sign/{token}/attachments/{attachmentId}/confirm": {
+      "post": {
+        "description": "Reads the uploaded object back, checks its size and leading bytes against the declared type, records its SHA-256 and marks it confirmed. A file that fails a check is deleted. Idempotent once confirmed.",
+        "operationId": "SignerAttachments_confirmUpload",
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "required": true,
+            "in": "path",
+            "description": "Attachment UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed attachment id"
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          },
+          "404": {
+            "description": "No such attachment of yours"
+          },
+          "409": {
+            "description": "`ATTACHMENTS_CLOSED`"
+          },
+          "422": {
+            "description": "`ATTACHMENT_UPLOAD_INVALID` (not uploaded yet, or wrong size), `ATTACHMENT_TOO_LARGE` or `ATTACHMENT_TYPE_NOT_ALLOWED`"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Confirm an attachment upload",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/v1/sign/{token}/attachments/{attachmentId}": {
+      "delete": {
+        "description": "Withdraws one of your files before you submit and deletes it from storage. Idempotent.",
+        "operationId": "SignerAttachments_removeUpload",
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "required": true,
+            "in": "path",
+            "description": "Attachment UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "400": {
+            "description": "Malformed attachment id"
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          },
+          "404": {
+            "description": "No such attachment of yours"
+          },
+          "409": {
+            "description": "`ATTACHMENTS_CLOSED`"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Remove an attachment",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/v1/sign/{token}/attachments/{attachmentId}/download": {
+      "get": {
+        "description": "A presigned link, valid for 5 minutes, that downloads one of your own confirmed files. Available until you submit.",
+        "operationId": "SignerAttachments_downloadOwn",
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "required": true,
+            "in": "path",
+            "description": "Attachment UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDownloadDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed attachment id"
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          },
+          "404": {
+            "description": "No such confirmed attachment of yours"
+          }
+        },
+        "summary": "Download one of your attachments",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/v1/documents/{id}/attachments": {
+      "get": {
+        "description": "Files that signers attached and submitted, grouped by recipient in signing order. Files of a recipient who has not finished yet are not listed. Uploads are not virus-scanned.",
+        "operationId": "DocumentAttachments_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Document UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentAttachmentsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Not the document owner"
+          },
+          "404": {
+            "description": "Document not found"
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List a document's attachments",
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/documents/{id}/attachments/{attachmentId}/download": {
+      "get": {
+        "description": "A presigned link, valid for 5 minutes, that downloads the file with its original name. Uploads are not virus-scanned.",
+        "operationId": "DocumentAttachments_download",
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "required": true,
+            "in": "path",
+            "description": "Attachment UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Document UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDownloadDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed attachment id"
+          },
+          "403": {
+            "description": "Forbidden - Not the document owner"
+          },
+          "404": {
+            "description": "Document or attachment not found"
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Download an attachment",
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
     "/v1/templates/{templateId}/draft": {
       "get": {
         "description": "Returns the current draft version's content, or 200 with `null` if none exists.",
@@ -2420,383 +2797,6 @@
           }
         ],
         "summary": "Get document audit trail",
-        "tags": [
-          "Documents"
-        ]
-      }
-    },
-    "/v1/sign/{token}/attachments": {
-      "post": {
-        "description": "Checks the field, the per-field file count (5), the size (10 MB) and the type (PDF, PNG, JPG or DOCX), records a pending upload and returns a presigned PUT URL that accepts exactly the declared number of bytes. Call the confirm route once the upload finishes.",
-        "operationId": "SignerAttachments_requestUpload",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "description": "Unique signing token sent to recipient",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestAttachmentUploadDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AttachmentUploadSlotDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed request body"
-          },
-          "401": {
-            "description": "Invalid or expired signing token"
-          },
-          "403": {
-            "description": "Recipient's role does not permit attaching files"
-          },
-          "409": {
-            "description": "`ATTACHMENTS_CLOSED`: the document is not out for signing, or this recipient has already finished"
-          },
-          "422": {
-            "description": "`ATTACHMENT_FIELD_INVALID`, `TOO_MANY_ATTACHMENTS`, `ATTACHMENT_TOO_LARGE`, `ATTACHMENT_TYPE_NOT_ALLOWED` or `ATTACHMENT_UPLOAD_INVALID` (empty file)"
-          },
-          "429": {
-            "description": "Too many requests"
-          }
-        },
-        "summary": "Request an attachment upload slot",
-        "tags": [
-          "Signing"
-        ]
-      },
-      "get": {
-        "description": "Your own pending and confirmed uploads on this document. Other recipients' files are never listed.",
-        "operationId": "SignerAttachments_listOwn",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "description": "Unique signing token sent to recipient",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AttachmentDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Invalid or expired signing token"
-          }
-        },
-        "summary": "List your attachments",
-        "tags": [
-          "Signing"
-        ]
-      }
-    },
-    "/v1/sign/{token}/attachments/{attachmentId}/confirm": {
-      "post": {
-        "description": "Reads the uploaded object back, checks its size and leading bytes against the declared type, records its SHA-256 and marks it confirmed. A file that fails a check is deleted. Idempotent once confirmed.",
-        "operationId": "SignerAttachments_confirmUpload",
-        "parameters": [
-          {
-            "name": "attachmentId",
-            "required": true,
-            "in": "path",
-            "description": "Attachment UUID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "description": "Unique signing token sent to recipient",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AttachmentDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed attachment id"
-          },
-          "401": {
-            "description": "Invalid or expired signing token"
-          },
-          "404": {
-            "description": "No such attachment of yours"
-          },
-          "409": {
-            "description": "`ATTACHMENTS_CLOSED`"
-          },
-          "422": {
-            "description": "`ATTACHMENT_UPLOAD_INVALID` (not uploaded yet, or wrong size), `ATTACHMENT_TOO_LARGE` or `ATTACHMENT_TYPE_NOT_ALLOWED`"
-          },
-          "429": {
-            "description": "Too many requests"
-          }
-        },
-        "summary": "Confirm an attachment upload",
-        "tags": [
-          "Signing"
-        ]
-      }
-    },
-    "/v1/sign/{token}/attachments/{attachmentId}": {
-      "delete": {
-        "description": "Withdraws one of your files before you submit and deletes it from storage. Idempotent.",
-        "operationId": "SignerAttachments_removeUpload",
-        "parameters": [
-          {
-            "name": "attachmentId",
-            "required": true,
-            "in": "path",
-            "description": "Attachment UUID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "description": "Unique signing token sent to recipient",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Removed"
-          },
-          "400": {
-            "description": "Malformed attachment id"
-          },
-          "401": {
-            "description": "Invalid or expired signing token"
-          },
-          "404": {
-            "description": "No such attachment of yours"
-          },
-          "409": {
-            "description": "`ATTACHMENTS_CLOSED`"
-          },
-          "429": {
-            "description": "Too many requests"
-          }
-        },
-        "summary": "Remove an attachment",
-        "tags": [
-          "Signing"
-        ]
-      }
-    },
-    "/v1/sign/{token}/attachments/{attachmentId}/download": {
-      "get": {
-        "description": "A presigned link, valid for 5 minutes, that downloads one of your own confirmed files. Available until you submit.",
-        "operationId": "SignerAttachments_downloadOwn",
-        "parameters": [
-          {
-            "name": "attachmentId",
-            "required": true,
-            "in": "path",
-            "description": "Attachment UUID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "description": "Unique signing token sent to recipient",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AttachmentDownloadDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed attachment id"
-          },
-          "401": {
-            "description": "Invalid or expired signing token"
-          },
-          "404": {
-            "description": "No such confirmed attachment of yours"
-          }
-        },
-        "summary": "Download one of your attachments",
-        "tags": [
-          "Signing"
-        ]
-      }
-    },
-    "/v1/documents/{id}/attachments": {
-      "get": {
-        "description": "Files that signers attached and submitted, grouped by recipient in signing order. Files of a recipient who has not finished yet are not listed. Uploads are not virus-scanned.",
-        "operationId": "DocumentAttachments_list",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Document UUID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DocumentAttachmentsDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden - Not the document owner"
-          },
-          "404": {
-            "description": "Document not found"
-          }
-        },
-        "security": [
-          {
-            "workspace-id": []
-          },
-          {
-            "clerk-jwt": []
-          },
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "List a document's attachments",
-        "tags": [
-          "Documents"
-        ]
-      }
-    },
-    "/v1/documents/{id}/attachments/{attachmentId}/download": {
-      "get": {
-        "description": "A presigned link, valid for 5 minutes, that downloads the file with its original name. Uploads are not virus-scanned.",
-        "operationId": "DocumentAttachments_download",
-        "parameters": [
-          {
-            "name": "attachmentId",
-            "required": true,
-            "in": "path",
-            "description": "Attachment UUID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Document UUID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AttachmentDownloadDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed attachment id"
-          },
-          "403": {
-            "description": "Forbidden - Not the document owner"
-          },
-          "404": {
-            "description": "Document or attachment not found"
-          }
-        },
-        "security": [
-          {
-            "workspace-id": []
-          },
-          {
-            "clerk-jwt": []
-          },
-          {
-            "api-key": []
-          }
-        ],
-        "summary": "Download an attachment",
         "tags": [
           "Documents"
         ]
@@ -6229,6 +6229,262 @@
           "alreadyUnsubscribed"
         ]
       },
+      "RequestAttachmentUploadDto": {
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "description": "The attachment field's id or key",
+            "example": "f-proof-of-address"
+          },
+          "name": {
+            "type": "string",
+            "description": "The file's name. Path segments, control characters and bidirectional formatting characters are removed and the name is shortened if needed.",
+            "example": "utility-bill.pdf"
+          },
+          "size": {
+            "type": "number",
+            "description": "Exact size of the file in bytes (at most 10 MB)",
+            "example": 482133
+          },
+          "contentType": {
+            "type": "string",
+            "description": "Content type the browser reports. Must match the extension (PDF, PNG, JPG or DOCX) or be empty or application/octet-stream.",
+            "example": "application/pdf"
+          }
+        },
+        "required": [
+          "fieldId",
+          "name",
+          "size"
+        ]
+      },
+      "AttachmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Opaque attachment id"
+          },
+          "fieldId": {
+            "type": "string",
+            "description": "The attachment field's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Sanitised file name",
+            "example": "utility-bill.pdf"
+          },
+          "size": {
+            "type": "number",
+            "description": "Size in bytes",
+            "example": 482133
+          },
+          "contentType": {
+            "type": "string",
+            "description": "Canonical content type of the file",
+            "example": "application/pdf"
+          },
+          "sha256": {
+            "type": "string",
+            "nullable": true,
+            "description": "Hex SHA-256 of the stored bytes; set once confirmed"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed"
+            ],
+            "description": "`pending` until the upload is confirmed and verified; only confirmed attachments can be submitted"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "fieldId",
+          "name",
+          "size",
+          "contentType",
+          "sha256",
+          "status",
+          "createdAt",
+          "confirmedAt"
+        ]
+      },
+      "AttachmentUploadSlotDto": {
+        "type": "object",
+        "properties": {
+          "attachment": {
+            "$ref": "#/components/schemas/AttachmentDto"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "description": "Presigned URL to PUT the file to. It accepts a body of exactly the declared size, and expires at `expiresAt`."
+          },
+          "uploadMethod": {
+            "type": "string",
+            "enum": [
+              "PUT"
+            ]
+          },
+          "uploadHeaders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers to send with the upload",
+            "example": {
+              "Content-Type": "application/pdf"
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "attachment",
+          "uploadUrl",
+          "uploadMethod",
+          "uploadHeaders",
+          "expiresAt"
+        ]
+      },
+      "AttachmentDownloadDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Presigned URL that downloads the file as an attachment with its original name"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
+      "DocumentAttachmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Opaque attachment id"
+          },
+          "fieldId": {
+            "type": "string",
+            "description": "The attachment field's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Sanitised file name",
+            "example": "utility-bill.pdf"
+          },
+          "size": {
+            "type": "number",
+            "description": "Size in bytes",
+            "example": 482133
+          },
+          "contentType": {
+            "type": "string",
+            "description": "Canonical content type of the file",
+            "example": "application/pdf"
+          },
+          "sha256": {
+            "type": "string",
+            "nullable": true,
+            "description": "Hex SHA-256 of the stored bytes; set once confirmed"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed"
+            ],
+            "description": "`pending` until the upload is confirmed and verified; only confirmed attachments can be submitted"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "documentRecipientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientName": {
+            "type": "string",
+            "description": "Name of the recipient who attached the file"
+          },
+          "recipientEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "fieldKey": {
+            "type": "string",
+            "nullable": true,
+            "description": "The field's key in the template"
+          },
+          "fieldLabel": {
+            "type": "string",
+            "nullable": true,
+            "description": "The field's label, when it has one"
+          }
+        },
+        "required": [
+          "id",
+          "fieldId",
+          "name",
+          "size",
+          "contentType",
+          "sha256",
+          "status",
+          "createdAt",
+          "confirmedAt",
+          "documentRecipientId",
+          "recipientName",
+          "recipientEmail",
+          "fieldKey",
+          "fieldLabel"
+        ]
+      },
+      "DocumentAttachmentsDto": {
+        "type": "object",
+        "properties": {
+          "hasAttachmentFields": {
+            "type": "boolean",
+            "description": "Whether the document's template has any attachment field, so a client can tell 'none uploaded yet' from 'nothing to upload'"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentAttachmentDto"
+            }
+          }
+        },
+        "required": [
+          "hasAttachmentFields",
+          "attachments"
+        ]
+      },
       "CreateTemplateDto": {
         "type": "object",
         "properties": {
@@ -6997,262 +7253,6 @@
           "documentId",
           "type",
           "createdAt"
-        ]
-      },
-      "RequestAttachmentUploadDto": {
-        "type": "object",
-        "properties": {
-          "fieldId": {
-            "type": "string",
-            "description": "The attachment field's id or key",
-            "example": "f-proof-of-address"
-          },
-          "name": {
-            "type": "string",
-            "description": "The file's name. Path segments, control characters and bidirectional formatting characters are removed and the name is shortened if needed.",
-            "example": "utility-bill.pdf"
-          },
-          "size": {
-            "type": "number",
-            "description": "Exact size of the file in bytes (at most 10 MB)",
-            "example": 482133
-          },
-          "contentType": {
-            "type": "string",
-            "description": "Content type the browser reports. Must match the extension (PDF, PNG, JPG or DOCX) or be empty or application/octet-stream.",
-            "example": "application/pdf"
-          }
-        },
-        "required": [
-          "fieldId",
-          "name",
-          "size"
-        ]
-      },
-      "AttachmentDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Opaque attachment id"
-          },
-          "fieldId": {
-            "type": "string",
-            "description": "The attachment field's id"
-          },
-          "name": {
-            "type": "string",
-            "description": "Sanitised file name",
-            "example": "utility-bill.pdf"
-          },
-          "size": {
-            "type": "number",
-            "description": "Size in bytes",
-            "example": 482133
-          },
-          "contentType": {
-            "type": "string",
-            "description": "Canonical content type of the file",
-            "example": "application/pdf"
-          },
-          "sha256": {
-            "type": "string",
-            "nullable": true,
-            "description": "Hex SHA-256 of the stored bytes; set once confirmed"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "confirmed"
-            ],
-            "description": "`pending` until the upload is confirmed and verified; only confirmed attachments can be submitted"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "confirmedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "fieldId",
-          "name",
-          "size",
-          "contentType",
-          "sha256",
-          "status",
-          "createdAt",
-          "confirmedAt"
-        ]
-      },
-      "AttachmentUploadSlotDto": {
-        "type": "object",
-        "properties": {
-          "attachment": {
-            "$ref": "#/components/schemas/AttachmentDto"
-          },
-          "uploadUrl": {
-            "type": "string",
-            "description": "Presigned URL to PUT the file to. It accepts a body of exactly the declared size, and expires at `expiresAt`."
-          },
-          "uploadMethod": {
-            "type": "string",
-            "enum": [
-              "PUT"
-            ]
-          },
-          "uploadHeaders": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Headers to send with the upload",
-            "example": {
-              "Content-Type": "application/pdf"
-            }
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "attachment",
-          "uploadUrl",
-          "uploadMethod",
-          "uploadHeaders",
-          "expiresAt"
-        ]
-      },
-      "AttachmentDownloadDto": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "description": "Presigned URL that downloads the file as an attachment with its original name"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "url",
-          "expiresAt"
-        ]
-      },
-      "DocumentAttachmentDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Opaque attachment id"
-          },
-          "fieldId": {
-            "type": "string",
-            "description": "The attachment field's id"
-          },
-          "name": {
-            "type": "string",
-            "description": "Sanitised file name",
-            "example": "utility-bill.pdf"
-          },
-          "size": {
-            "type": "number",
-            "description": "Size in bytes",
-            "example": 482133
-          },
-          "contentType": {
-            "type": "string",
-            "description": "Canonical content type of the file",
-            "example": "application/pdf"
-          },
-          "sha256": {
-            "type": "string",
-            "nullable": true,
-            "description": "Hex SHA-256 of the stored bytes; set once confirmed"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "confirmed"
-            ],
-            "description": "`pending` until the upload is confirmed and verified; only confirmed attachments can be submitted"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "confirmedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "documentRecipientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "recipientName": {
-            "type": "string",
-            "description": "Name of the recipient who attached the file"
-          },
-          "recipientEmail": {
-            "type": "string",
-            "nullable": true
-          },
-          "fieldKey": {
-            "type": "string",
-            "nullable": true,
-            "description": "The field's key in the template"
-          },
-          "fieldLabel": {
-            "type": "string",
-            "nullable": true,
-            "description": "The field's label, when it has one"
-          }
-        },
-        "required": [
-          "id",
-          "fieldId",
-          "name",
-          "size",
-          "contentType",
-          "sha256",
-          "status",
-          "createdAt",
-          "confirmedAt",
-          "documentRecipientId",
-          "recipientName",
-          "recipientEmail",
-          "fieldKey",
-          "fieldLabel"
-        ]
-      },
-      "DocumentAttachmentsDto": {
-        "type": "object",
-        "properties": {
-          "hasAttachmentFields": {
-            "type": "boolean",
-            "description": "Whether the document's template has any attachment field, so a client can tell 'none uploaded yet' from 'nothing to upload'"
-          },
-          "attachments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DocumentAttachmentDto"
-            }
-          }
-        },
-        "required": [
-          "hasAttachmentFields",
-          "attachments"
         ]
       },
       "SaveDraftDto": {
