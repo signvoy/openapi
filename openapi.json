@@ -4979,6 +4979,7 @@
     },
     "/v1/notifications": {
       "get": {
+        "description": "For a signed-in user this covers every workspace they belong to, plus personal notifications. For an API key it covers the key's workspace only.",
         "operationId": "Notifications_list",
         "parameters": [
           {
@@ -6062,6 +6063,9 @@
               "document.recipient_declined",
               "document.completed",
               "document.expired",
+              "received.signature_request",
+              "received.completed",
+              "received.cancelled",
               "workspace.invite"
             ]
           },
@@ -6069,6 +6073,7 @@
             "type": "string",
             "enum": [
               "documents",
+              "received",
               "workspace",
               "account"
             ]
@@ -6113,6 +6118,9 @@
               "document.recipient_declined",
               "document.completed",
               "document.expired",
+              "received.signature_request",
+              "received.completed",
+              "received.cancelled",
               "workspace.invite"
             ]
           },
@@ -6194,6 +6202,9 @@
               "document.recipient_declined",
               "document.completed",
               "document.expired",
+              "received.signature_request",
+              "received.completed",
+              "received.cancelled",
               "workspace.invite"
             ]
           },
@@ -6246,6 +6257,9 @@
               "document.recipient_declined",
               "document.completed",
               "document.expired",
+              "received.signature_request",
+              "received.completed",
+              "received.cancelled",
               "workspace.invite"
             ]
           },
@@ -6955,6 +6969,10 @@
           "hasActiveSigningLink": {
             "type": "boolean",
             "description": "Whether this recipient has an active signing link (can currently sign)"
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "Recipient's profile photo. Only set for someone who has already signed, reviewed or declined a document from this workspace."
           }
         },
         "required": [
@@ -7401,6 +7419,11 @@
             "format": "date-time",
             "nullable": true,
             "description": "When the contact was archived. Archived contacts are hidden from the recipient picker and the default listing but keep their row."
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The contact's own profile photo. Present only when they have an account with one and have signed, acknowledged or declined a document from this workspace."
           },
           "createdBy": {
             "type": "string",
@@ -8699,7 +8722,9 @@
           },
           "workspaceId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null for a personal notification — a document sent to the user, or a workspace invitation — which appears in every workspace's inbox."
           },
           "userId": {
             "type": "string"
@@ -8710,7 +8735,11 @@
               "recipient_signed",
               "document_completed",
               "document_declined",
-              "document_expired"
+              "document_expired",
+              "received_request",
+              "received_completed",
+              "received_cancelled",
+              "workspace_invite"
             ]
           },
           "title": {
@@ -8728,6 +8757,10 @@
             "type": "object",
             "additionalProperties": true,
             "nullable": true
+          },
+          "actorImageUrl": {
+            "type": "string",
+            "description": "Profile photo of the person the event is about, when they have an account with one. Only returned by the list endpoint."
           },
           "readAt": {
             "type": "string",
