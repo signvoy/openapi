@@ -2885,6 +2885,30 @@
         ]
       }
     },
+    "/v1/signing-preview/flatten": {
+      "post": {
+        "description": "Returns the PDF a later recipient would see, given a draft PDF, its template content and the values entered for earlier signers. Stateless: nothing is stored.",
+        "operationId": "SigningPreview_flatten",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The flattened PDF, base64-encoded."
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Flatten preview entries onto a draft PDF",
+        "tags": [
+          "Signing preview"
+        ]
+      }
+    },
     "/v1/sign/{token}": {
       "get": {
         "description": "Retrieves document and field information for a recipient using their signing token",
@@ -4879,6 +4903,40 @@
         ]
       }
     },
+    "/v1/api-keys/current": {
+      "get": {
+        "description": "Returns the workspace and scopes of the API key making the request. Any valid key may call it.",
+        "operationId": "ApiKeys_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentApiKeyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Describe the calling API key",
+        "tags": [
+          "API Keys"
+        ]
+      }
+    },
     "/v1/api-keys/{id}": {
       "delete": {
         "description": "Immediately and permanently revokes the key. Any request using it will start failing at once. This cannot be undone.",
@@ -5444,6 +5502,10 @@
     {
       "name": "Signing",
       "description": "Public signing endpoints for recipients"
+    },
+    {
+      "name": "Signing preview",
+      "description": "Lets the editor preview the signing page as a recipient"
     },
     {
       "name": "Agent",
@@ -8537,6 +8599,24 @@
             "example": 90,
             "minimum": 1,
             "maximum": 3650
+          },
+          "scopes": {
+            "type": "array",
+            "description": "Restricts what the key can do. Omit for full workspace access.",
+            "example": [
+              "documents:read",
+              "templates:read"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "documents:read",
+                "documents:write",
+                "templates:read",
+                "files:read",
+                "webhooks:write"
+              ]
+            }
           }
         },
         "required": [
@@ -8581,6 +8661,20 @@
             "type": "boolean",
             "description": "Whether the key has been revoked"
           },
+          "scopes": {
+            "type": "array",
+            "description": "Granted scopes. Empty means full workspace access.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "documents:read",
+                "documents:write",
+                "templates:read",
+                "files:read",
+                "webhooks:write"
+              ]
+            }
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -8598,6 +8692,7 @@
           "prefix",
           "last4",
           "revoked",
+          "scopes",
           "createdAt",
           "key"
         ]
@@ -8640,6 +8735,20 @@
             "type": "boolean",
             "description": "Whether the key has been revoked"
           },
+          "scopes": {
+            "type": "array",
+            "description": "Granted scopes. Empty means full workspace access.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "documents:read",
+                "documents:write",
+                "templates:read",
+                "files:read",
+                "webhooks:write"
+              ]
+            }
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -8652,7 +8761,47 @@
           "prefix",
           "last4",
           "revoked",
+          "scopes",
           "createdAt"
+        ]
+      },
+      "CurrentApiKeyDto": {
+        "type": "object",
+        "properties": {
+          "keyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "keyName": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceName": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "documents:read",
+                "documents:write",
+                "templates:read",
+                "files:read",
+                "webhooks:write"
+              ]
+            }
+          }
+        },
+        "required": [
+          "keyId",
+          "keyName",
+          "workspaceId",
+          "workspaceName",
+          "scopes"
         ]
       },
       "CreateEmbedSessionDto": {
