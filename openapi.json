@@ -3051,6 +3051,38 @@
         ]
       }
     },
+    "/v1/sign/{token}/consent": {
+      "post": {
+        "description": "Records the recipient's consent to electronic records and signatures at the server's current time, with their IP address and user agent. Idempotent: a repeat call returns the time first recorded.",
+        "operationId": "Signing_acceptConsent",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consent recorded"
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          },
+          "403": {
+            "description": "Recipient's role does not permit signing"
+          }
+        },
+        "summary": "Accept electronic records and signatures",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
     "/v1/sign/{token}/submit": {
       "post": {
         "description": "Submits the completed document with recipient's signatures and data",
@@ -7409,14 +7441,14 @@
           },
           "consentAcceptedAt": {
             "type": "number",
-            "description": "Unix timestamp (milliseconds) when consent was accepted",
-            "example": 1715607600000
+            "description": "Ignored. Consent is recorded by `POST /sign/{token}/consent` on the server's clock. Accepted only so older clients keep working.",
+            "example": 1715607600000,
+            "deprecated": true
           }
         },
         "required": [
           "values",
-          "signerName",
-          "consentAcceptedAt"
+          "signerName"
         ]
       },
       "DeclineDto": {
