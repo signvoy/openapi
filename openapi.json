@@ -3565,6 +3565,216 @@
         ]
       }
     },
+    "/v1/sign/{token}/verification": {
+      "get": {
+        "description": "Whether this recipient must pass a check before the document opens, which kind, and whether this request already carries a live verification session (`X-Signer-Verification` header). Returns nothing about the document itself.",
+        "operationId": "SignerVerification_status",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignerVerificationStatusDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          }
+        },
+        "summary": "Get the verification requirement",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/v1/sign/{token}/verification/send": {
+      "post": {
+        "description": "Emails a fresh 6-digit code to the recipient, valid for 10 minutes and for one use. Any earlier code stops working. Limited to one a minute and five an hour per recipient.",
+        "operationId": "SignerVerification_send",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignerVerificationSendResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "This recipient is not verified by a one-time code"
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          },
+          "423": {
+            "description": "`SIGNER_VERIFICATION_LOCKED`: too many incorrect codes"
+          },
+          "429": {
+            "description": "`SIGNER_VERIFICATION_SEND_LIMITED` (with `retryAt`), or too many requests"
+          }
+        },
+        "summary": "Send a one-time verification code",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/v1/sign/{token}/verification/verify": {
+      "post": {
+        "description": "Checks the access code or one-time code. On success returns a verification session to send as the `X-Signer-Verification` header on every other signing request; it lasts two hours. Five incorrect codes in a row lock the recipient out.",
+        "operationId": "SignerVerification_verify",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Unique signing token sent to recipient",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitVerificationCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignerVerificationPassDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`SIGNER_VERIFICATION_FAILED` (with `attemptsRemaining`): the code is incorrect or has expired. Also returned for a malformed body."
+          },
+          "401": {
+            "description": "Invalid or expired signing token"
+          },
+          "423": {
+            "description": "`SIGNER_VERIFICATION_LOCKED`: too many incorrect codes. `lockedUntil` is present when the lock clears by itself; otherwise the sender must reset it."
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        },
+        "summary": "Submit a verification code",
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/v1/documents/{id}/recipients/{recipientId}/verification/reset": {
+      "post": {
+        "description": "Clears a recipient's lockout and failed-attempt count so they can try again, and optionally replaces their access code. Anyone part-way through the document on that recipient's link is asked to verify again. The code is never returned.",
+        "operationId": "RecipientVerification_reset",
+        "parameters": [
+          {
+            "name": "recipientId",
+            "required": true,
+            "in": "path",
+            "description": "Recipient UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Document UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetRecipientVerificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipientVerificationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The recipient has no verification requirement, or `accessCode` was given for a recipient not verified by access code"
+          },
+          "403": {
+            "description": "Forbidden - Not the document owner"
+          },
+          "404": {
+            "description": "Document or recipient not found"
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Reset a recipient's verification",
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
     "/v1/template-gallery": {
       "get": {
         "description": "Returns the curated gallery catalog. Optionally filter by category. Card-sized: includes recipients and a field count, but not `fields`, `body`, or a preview URL — fetch a single template for those.",
@@ -4320,7 +4530,7 @@
     },
     "/v1/integrations/oauth/complete": {
       "post": {
-        "description": "Called by the web `/oauth/callback` page with the provider's `code` and `state`. The workspace comes from the signed state, not the `X-Workspace-Id` header. Signed-in users only; API keys get 403.",
+        "description": "Called by the web `/oauth/callback` page with the provider's `code` and `state`. The workspace comes from the signed state, not the `X-Workspace-Id` header. The state also says whether this is a workspace connection or a person's own storage connection; for the latter `workspaceId` and `connection` are null and `personal` is true. Signed-in users only; API keys get 403.",
         "operationId": "Integrations_complete",
         "parameters": [],
         "requestBody": {
@@ -4383,7 +4593,9 @@
                 "onedrive",
                 "dropbox",
                 "box",
-                "slack"
+                "slack",
+                "teams",
+                "hubspot"
               ],
               "type": "string"
             }
@@ -4510,6 +4722,109 @@
           }
         ],
         "summary": "List Slack channels the connection can post to",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/connections/{id}/teams/teams": {
+      "get": {
+        "description": "Teams the user is a direct member of, without archived ones.",
+        "operationId": "Integrations_listTeamsTeams",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Microsoft Teams connection ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamsTeamDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the teams the connected Microsoft account belongs to",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/connections/{id}/teams/channels": {
+      "get": {
+        "description": "Private and shared channels appear only when the connected user is a member.",
+        "operationId": "Integrations_listTeamsChannels",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Microsoft Teams connection ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": true,
+            "in": "query",
+            "description": "Team ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamsChannelDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List a team's channels the connection can post to",
         "tags": [
           "Integrations"
         ]
@@ -4755,7 +5070,9 @@
                 "onedrive",
                 "dropbox",
                 "box",
-                "slack"
+                "slack",
+                "teams",
+                "hubspot"
               ]
             }
           },
@@ -4856,6 +5173,468 @@
         "summary": "Retry a job",
         "tags": [
           "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/import/sources": {
+      "get": {
+        "description": "One entry per storage provider this workspace allows, with the state of your own connection to it: `ready`, `not_connected` or `needs_reauth`. Signed-in users only; API keys get 403.",
+        "operationId": "StorageImport_listSources",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StorageImportSourceDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "List storage providers you can import a PDF from",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/import/policy": {
+      "get": {
+        "description": "Any member can read it. Signed-in users only; API keys get 403.",
+        "operationId": "StorageImport_getPolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageImportPolicyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Read which storage providers members may import from",
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "patch": {
+        "description": "Replaces the list of switched-off providers. Members' own connections are untouched; they just cannot be used in this workspace. Owners and admins, signed in; API keys get 403.",
+        "operationId": "StorageImport_setPolicy",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStorageImportPolicyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageImportPolicyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Set which storage providers members may import from",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/import/google_drive/picker": {
+      "post": {
+        "description": "Returns a short-lived `drive.file` access token of your connected Google account plus the Picker key and app id, so the browser can let you choose a PDF. Signed-in users only; API keys get 403.",
+        "operationId": "StorageImport_createDrivePickerSession",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleDrivePickerSessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "You have not connected this provider, or it must be connected again (`code: IMPORT_RECONNECT_REQUIRED`)"
+          },
+          "403": {
+            "description": "The workspace has switched this provider off (`code: IMPORT_PROVIDER_DISABLED`)"
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Open the Google Picker on your own Drive",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/import/{provider}/files": {
+      "get": {
+        "description": "Folders and PDF files of one folder, or with `q` the PDF files whose name matches anywhere in the account. Not available for Google Drive, whose files are chosen in the Google Picker. Signed-in users only; API keys get 403.",
+        "operationId": "StorageImport_listFiles",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google_drive",
+                "onedrive",
+                "dropbox",
+                "box"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "folderId",
+            "required": false,
+            "in": "query",
+            "description": "Folder to list, an `id` from a previous listing. Omit for the top of the account.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page, sent with the same `folderId` and `q`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Search PDF file names across the account instead of listing a folder.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageImportListingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "You have not connected this provider, or it must be connected again (`code: IMPORT_RECONNECT_REQUIRED`)"
+          },
+          "403": {
+            "description": "The workspace has switched this provider off (`code: IMPORT_PROVIDER_DISABLED`)"
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Browse your connected storage account",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/import/{provider}/file": {
+      "post": {
+        "description": "Downloads the file with your own connection and returns its bytes. Only PDFs of at most 10 MB are accepted; both are checked against the downloaded bytes. Nothing is stored. Signed-in users only; API keys get 403.",
+        "operationId": "StorageImport_importFile",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google_drive",
+                "onedrive",
+                "dropbox",
+                "box"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportStorageFileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageImportedFileDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a PDF (`IMPORT_NOT_PDF`), file gone (`IMPORT_FILE_UNAVAILABLE`), or: You have not connected this provider, or it must be connected again (`code: IMPORT_RECONNECT_REQUIRED`)"
+          },
+          "403": {
+            "description": "The workspace has switched this provider off (`code: IMPORT_PROVIDER_DISABLED`)"
+          },
+          "413": {
+            "description": "Larger than 10 MB (`IMPORT_TOO_LARGE`)"
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Import a PDF from your connected storage account",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/users/me/storage-connections": {
+      "get": {
+        "description": "One entry per storage provider a PDF can be imported from, in a fixed order, connected or not. Signed-in users only; API keys get 403.",
+        "operationId": "PersonalStorage_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonalStorageConnectionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "List your storage connections",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/v1/users/me/storage-connections/{provider}/connect": {
+      "post": {
+        "description": "Returns the provider consent URL, asking for read-only access where the provider has it. Connecting again replaces the account connected before. Signed-in users only; API keys get 403.",
+        "operationId": "PersonalStorage_connect",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google_drive",
+                "onedrive",
+                "dropbox",
+                "box"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPersonalStorageConnectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartIntegrationConnectResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a storage provider, or not configured on this server"
+          }
+        },
+        "security": [
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Start connecting your own storage account",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/v1/users/me/storage-connections/{provider}": {
+      "delete": {
+        "description": "Deletes the stored tokens and, where the provider allows it, withdraws Signvoy's access there. Succeeds when nothing was connected.",
+        "operationId": "PersonalStorage_disconnect",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google_drive",
+                "onedrive",
+                "dropbox",
+                "box"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          }
+        },
+        "security": [
+          {
+            "clerk-jwt": []
+          }
+        ],
+        "summary": "Disconnect your storage account",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/v1/documents/{id}/saved-copies": {
+      "get": {
+        "description": "Links to the signed PDF in connected cloud storage: the newest successful save per provider. Empty when nothing was saved.",
+        "operationId": "SavedCopies_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Document UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentSavedCopyDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Not the document owner"
+          },
+          "404": {
+            "description": "Document not found"
+          }
+        },
+        "security": [
+          {
+            "workspace-id": []
+          },
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List saved copies of a document",
+        "tags": [
+          "Documents"
         ]
       }
     },
@@ -5019,7 +5798,7 @@
     },
     "/v1/embed/session": {
       "post": {
-        "description": "Mints a scoped, short-lived signing URL for a specific document recipient. Pass the returned `url` to an `<iframe src={url}>` or to the `@signvoy/react` `<SignvoyEmbed url={url} />` component. The document must be in `sent` state and the recipient must be `pending`.",
+        "description": "Mints a scoped, short-lived signing URL for a specific document recipient. Pass the returned `url` to an `<iframe src={url}>` or to the `@signvoy/react` `<SignvoyEmbed url={url} />` component. The document must be in `sent` state and the recipient must be `pending`. `origin` is required: the signing page refuses to be framed by any other origin, and posts its `signvoy:*` events to that origin only.",
         "operationId": "Embed_createSession",
         "parameters": [],
         "requestBody": {
@@ -5044,13 +5823,16 @@
             }
           },
           "400": {
-            "description": "Document not in 'sent' state or recipient already signed"
+            "description": "Missing or invalid `origin`, document not in 'sent' state, or recipient already signed"
           },
           "403": {
             "description": "Document does not belong to this workspace"
           },
           "404": {
             "description": "Document or recipient not found"
+          },
+          "503": {
+            "description": "Embedded signing is not configured on this server"
           }
         },
         "security": [
@@ -5580,6 +6362,10 @@
       "description": "The signed-in user's own profile and onboarding progress — scoped to the user, not a workspace"
     },
     {
+      "name": "Account",
+      "description": "The signed-in user's own connected storage accounts, used for importing PDFs — scoped to the user, not a workspace"
+    },
+    {
       "name": "Signatures",
       "description": "The signed-in user's reusable signature library — scoped to the user, not a workspace, so the same signatures are available wherever they sign"
     },
@@ -5667,6 +6453,15 @@
             "description": "Brand color as lowercase `#rrggbb`. `null` clears it. Requires a plan with custom branding.",
             "example": "#214e92",
             "nullable": true
+          },
+          "signerVerificationPolicy": {
+            "type": "string",
+            "description": "Whether senders may verify signers. `off`: not offered. `optional`: each sender or template chooses. `required`: every signer and viewer needs at least an emailed code. Documents already sent are not changed.",
+            "enum": [
+              "off",
+              "optional",
+              "required"
+            ]
           }
         }
       },
@@ -5796,13 +6591,18 @@
           "workspaceWideVisibility": {
             "type": "boolean",
             "description": "Members can see every document in the workspace"
+          },
+          "signerVerification": {
+            "type": "boolean",
+            "description": "Signers can be required to pass an access code or emailed code"
           }
         },
         "required": [
           "customBranding",
           "customEmailSender",
           "sharedTemplates",
-          "workspaceWideVisibility"
+          "workspaceWideVisibility",
+          "signerVerification"
         ]
       },
       "BillingPlanOptionDto": {
@@ -6882,6 +7682,32 @@
           }
         }
       },
+      "RecipientVerificationInputDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "none",
+              "access_code",
+              "email_code"
+            ],
+            "description": "The check this recipient must pass before the document opens. `none` (default): the signing link alone is enough. `access_code`: a code you choose and give them yourself. `email_code`: a 6-digit code emailed to them each time they open the link, valid for 10 minutes. Not available for a `cc` recipient.",
+            "default": "none"
+          },
+          "accessCode": {
+            "type": "string",
+            "description": "The access code, for `access_code` only. Write-only: it is stored as a salted hash and no route returns it. Share it with the recipient yourself; it is not included in any email. Compared exactly (case matters). When updating a draft, omit it to keep the code already set.",
+            "minLength": 6,
+            "maxLength": 64,
+            "writeOnly": true,
+            "example": "blue-harbor-42"
+          }
+        },
+        "required": [
+          "method"
+        ]
+      },
       "CreateDocumentRecipientDto": {
         "type": "object",
         "properties": {
@@ -6917,6 +7743,14 @@
             "description": "Position in the signing order. Signers default to the order set on their template role. For a `cc` this is also *when* the copy is sent: a position after every signer gets the certified final document, while a mid-order position gets the document as it stands at that step.",
             "minimum": 1,
             "example": 2
+          },
+          "verification": {
+            "description": "A check this recipient must pass before the document opens: nothing (default), an access code you give them yourself, or a one-time code emailed to them. Not available for a `cc`. When updating a draft, omit this to keep the recipient's current setting.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipientVerificationInputDto"
+              }
+            ]
           }
         },
         "required": [
@@ -6988,6 +7822,64 @@
         "required": [
           "templateId",
           "recipients"
+        ]
+      },
+      "DocumentExternalReferenceDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The system the record lives in",
+            "example": "hubspot"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "That system's account, e.g. the HubSpot account id",
+            "example": "1234567"
+          },
+          "objectType": {
+            "type": "string",
+            "description": "The record's type in that system",
+            "example": "deal"
+          },
+          "objectId": {
+            "type": "string",
+            "example": "9876543210"
+          }
+        },
+        "required": [
+          "source",
+          "accountId",
+          "objectType",
+          "objectId"
+        ]
+      },
+      "RecipientVerificationDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "none",
+              "access_code",
+              "email_code"
+            ]
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "True while too many wrong codes have locked this recipient out"
+          },
+          "needsSenderReset": {
+            "type": "boolean",
+            "description": "True when the lock will not clear by itself and you need to reset it"
+          },
+          "verifiedAt": {
+            "type": "integer",
+            "description": "Unix ms when this recipient last passed the check"
+          }
+        },
+        "required": [
+          "method"
         ]
       },
       "DocumentRecipientDto": {
@@ -7067,6 +7959,14 @@
           "imageUrl": {
             "type": "string",
             "description": "Recipient's profile photo. Only set for someone who has already signed, reviewed or declined a document from this workspace."
+          },
+          "verification": {
+            "description": "The check this recipient must pass before the document opens. Absent when there is none. The access code itself is never returned.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecipientVerificationDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7183,6 +8083,14 @@
           "lastReminderAt": {
             "type": "integer",
             "description": "Unix ms of the most recent reminder (auto or manual)"
+          },
+          "externalReference": {
+            "description": "The record in another system this document was sent from (for example a HubSpot deal). Absent for a document started in Signvoy. Read-only.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentExternalReferenceDto"
+              }
+            ]
           },
           "recipients": {
             "type": "array",
@@ -7737,6 +8645,111 @@
           }
         }
       },
+      "SignerVerificationStatusDto": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean",
+            "description": "Whether this recipient has a check to pass"
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Whether this request carried a live verification session"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "none",
+              "access_code",
+              "email_code"
+            ]
+          },
+          "maskedEmail": {
+            "type": "string",
+            "description": "`email_code` only: where codes are sent, mostly hidden",
+            "example": "j•••@e••••••.com"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "lockedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the lock clears by itself. Absent when only the sender can clear it."
+          },
+          "attemptsRemaining": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "required",
+          "verified",
+          "method"
+        ]
+      },
+      "SignerVerificationSendResultDto": {
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resendAvailableAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maskedEmail": {
+            "type": "string",
+            "example": "j•••@e••••••.com"
+          }
+        },
+        "required": [
+          "expiresAt",
+          "resendAvailableAt"
+        ]
+      },
+      "SubmitVerificationCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The access code or the one-time code",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "SignerVerificationPassDto": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "string",
+            "description": "Send as the `X-Signer-Verification` header on every other signing request. Shown once."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "session",
+          "expiresAt"
+        ]
+      },
+      "ResetRecipientVerificationDto": {
+        "type": "object",
+        "properties": {
+          "accessCode": {
+            "type": "string",
+            "description": "A new access code to replace the current one (`access_code` recipients only). Omit to keep the current code and only clear the lockout.",
+            "minLength": 6,
+            "maxLength": 64,
+            "writeOnly": true
+          }
+        }
+      },
       "GalleryRecipientDto": {
         "type": "object",
         "properties": {
@@ -8134,7 +9147,9 @@
               "onedrive",
               "dropbox",
               "box",
-              "slack"
+              "slack",
+              "teams",
+              "hubspot"
             ]
           },
           "externalAccountLabel": {
@@ -8206,7 +9221,9 @@
               "onedrive.archive",
               "dropbox.archive",
               "box.archive",
-              "slack.notify"
+              "slack.notify",
+              "teams.notify",
+              "hubspot.sync"
             ]
           },
           "events": {
@@ -8262,7 +9279,9 @@
               "onedrive",
               "dropbox",
               "box",
-              "slack"
+              "slack",
+              "teams",
+              "hubspot"
             ]
           },
           "configured": {
@@ -8329,18 +9348,33 @@
               "onedrive",
               "dropbox",
               "box",
-              "slack"
+              "slack",
+              "teams",
+              "hubspot"
             ]
           },
           "workspaceId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null for a personal storage connection"
           },
           "returnTo": {
             "type": "string"
           },
           "connection": {
-            "$ref": "#/components/schemas/IntegrationConnectionDto"
+            "nullable": true,
+            "description": "Null for a personal storage connection",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntegrationConnectionDto"
+              }
+            ]
+          },
+          "personal": {
+            "type": "boolean",
+            "description": "True when a person connected their own storage account for importing"
           },
           "createdBinding": {
             "nullable": true,
@@ -8408,6 +9442,41 @@
           "isMember"
         ]
       },
+      "TeamsTeamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TeamsChannelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "membershipType": {
+            "type": "string",
+            "description": "`standard`, `private` or `shared`"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "membershipType"
+        ]
+      },
       "GoogleDrivePickerSessionDto": {
         "type": "object",
         "properties": {
@@ -8444,7 +9513,9 @@
               "onedrive.archive",
               "dropbox.archive",
               "box.archive",
-              "slack.notify"
+              "slack.notify",
+              "teams.notify",
+              "hubspot.sync"
             ]
           },
           "events": {
@@ -8544,7 +9615,9 @@
               "onedrive.archive",
               "dropbox.archive",
               "box.archive",
-              "slack.notify"
+              "slack.notify",
+              "teams.notify",
+              "hubspot.sync"
             ]
           },
           "eventType": {
@@ -8614,6 +9687,291 @@
           "resultUrl",
           "createdAt",
           "completedAt"
+        ]
+      },
+      "StorageImportSourceDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "google_drive",
+              "onedrive",
+              "dropbox",
+              "box"
+            ]
+          },
+          "accountLabel": {
+            "type": "string",
+            "nullable": true,
+            "description": "Your connected account, e.g. its email. Null until connected."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "browse",
+              "google_picker"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "not_connected",
+              "needs_reauth"
+            ],
+            "description": "`not_connected`: connect your account first. `needs_reauth`: connect it again."
+          }
+        },
+        "required": [
+          "provider",
+          "accountLabel",
+          "mode",
+          "status"
+        ]
+      },
+      "StorageImportPolicyDto": {
+        "type": "object",
+        "properties": {
+          "disabledProviders": {
+            "type": "array",
+            "description": "Providers members may not import from",
+            "items": {
+              "type": "string",
+              "enum": [
+                "google_drive",
+                "onedrive",
+                "dropbox",
+                "box"
+              ]
+            }
+          }
+        },
+        "required": [
+          "disabledProviders"
+        ]
+      },
+      "UpdateStorageImportPolicyDto": {
+        "type": "object",
+        "properties": {
+          "disabledProviders": {
+            "type": "array",
+            "description": "Providers to switch off; send an empty list to allow all",
+            "items": {
+              "type": "string",
+              "enum": [
+                "google_drive",
+                "onedrive",
+                "dropbox",
+                "box"
+              ]
+            }
+          }
+        },
+        "required": [
+          "disabledProviders"
+        ]
+      },
+      "StorageImportEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "folder",
+              "file"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number",
+            "nullable": true,
+            "description": "Bytes as the provider reports them (files only)"
+          },
+          "modifiedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "size",
+          "modifiedAt"
+        ]
+      },
+      "StorageImportListingDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageImportEntryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "entries",
+          "nextCursor"
+        ]
+      },
+      "ImportStorageFileDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "description": "A file `id` from a listing, or the id of a file chosen in the Google Picker."
+          }
+        },
+        "required": [
+          "fileId"
+        ]
+      },
+      "StorageImportedFileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "contract.pdf"
+          },
+          "size": {
+            "type": "number",
+            "description": "Bytes downloaded"
+          },
+          "contentBase64": {
+            "type": "string",
+            "description": "The PDF, base64-encoded"
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "contentBase64"
+        ]
+      },
+      "PersonalStorageConnectionStateDto": {
+        "type": "object",
+        "properties": {
+          "accountLabel": {
+            "type": "string",
+            "nullable": true,
+            "description": "The connected account, e.g. its email"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "needs_reauth"
+            ]
+          },
+          "connectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When this account was connected, or last connected again"
+          }
+        },
+        "required": [
+          "accountLabel",
+          "status",
+          "connectedAt"
+        ]
+      },
+      "PersonalStorageConnectionDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "google_drive",
+              "onedrive",
+              "dropbox",
+              "box"
+            ]
+          },
+          "available": {
+            "type": "boolean",
+            "description": "False when this server has no credentials for the provider"
+          },
+          "connection": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonalStorageConnectionStateDto"
+              }
+            ]
+          },
+          "revokedOnDisconnect": {
+            "type": "boolean",
+            "description": "False when the provider gives an app no way to withdraw its own access: disconnecting then only deletes Signvoy's copy of the tokens."
+          }
+        },
+        "required": [
+          "provider",
+          "available",
+          "connection",
+          "revokedOnDisconnect"
+        ]
+      },
+      "StartPersonalStorageConnectDto": {
+        "type": "object",
+        "properties": {
+          "returnTo": {
+            "type": "string",
+            "description": "App path to return to after connecting, with its locale prefix. Defaults to the account's connections page.",
+            "example": "/w/3f2c…/document/create"
+          },
+          "switchAccount": {
+            "type": "boolean",
+            "description": "Ask the provider to show its account chooser, to connect a different account than before."
+          }
+        }
+      },
+      "DocumentSavedCopyDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "google_drive",
+              "onedrive",
+              "dropbox",
+              "box",
+              "slack",
+              "teams",
+              "hubspot"
+            ]
+          },
+          "providerLabel": {
+            "type": "string",
+            "description": "Product name, e.g. Google Drive"
+          },
+          "url": {
+            "type": "string",
+            "description": "Link that opens the saved file at the provider"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "providerLabel",
+          "url",
+          "savedAt"
         ]
       },
       "CreateApiKeyDto": {
@@ -8849,17 +10207,25 @@
             "format": "uuid",
             "description": "UUID of the specific recipient whose signing view to embed"
           },
+          "origin": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://app.example.com",
+            "maxLength": 300,
+            "description": "Origin of the page that will embed the signing frame: scheme, host and optional port, with no path. The returned URL can be framed by this origin only, and the frame posts its events to this origin only. Must be https; http is accepted for localhost during development. Wildcards are not accepted."
+          },
           "expiresInSeconds": {
             "type": "integer",
             "minimum": 60,
             "maximum": 86400,
             "default": 3600,
-            "description": "How long (seconds) the returned signing URL should remain valid. Defaults to 1 hour. Maximum is 24 hours."
+            "description": "How long (seconds) the returned URL can open the embedded signing frame. Defaults to 1 hour. Maximum is 24 hours. Never longer than the recipient's signing link itself."
           }
         },
         "required": [
           "documentId",
-          "documentRecipientId"
+          "documentRecipientId",
+          "origin"
         ]
       },
       "EmbedSessionResponseDto": {
@@ -8868,13 +10234,13 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "Scoped signing URL for the specified recipient. Embed this in an <iframe> or pass it to the @signvoy/react <SignvoyEmbed /> component. The URL is single-use and expires after the requested window.",
-            "example": "https://signvoy.com/sign/abc123?embed=1"
+            "description": "Scoped signing URL for the specified recipient. Embed this in an <iframe> or pass it to the @signvoy/react <SignvoyEmbed /> component. Only the `origin` given in the request can frame it, until `expiresAt`. Treat the whole URL as opaque.",
+            "example": "https://signvoy.com/sign/abc123?embed=v1.eyJvIjoiaHR0cHM6Ly9hcHAuZXhhbXBsZS5jb20ifQ.c2lnbmF0dXJl"
           },
           "expiresAt": {
             "type": "string",
             "format": "date-time",
-            "description": "ISO 8601 timestamp when this session URL expires"
+            "description": "ISO 8601 timestamp when this embed session expires"
           },
           "documentId": {
             "type": "string",
@@ -8885,13 +10251,20 @@
             "type": "string",
             "format": "uuid",
             "description": "Recipient ID this session was issued for"
+          },
+          "origin": {
+            "type": "string",
+            "format": "uri",
+            "description": "The origin allowed to frame `url`, in canonical form (lower-case host, no trailing slash)",
+            "example": "https://app.example.com"
           }
         },
         "required": [
           "url",
           "expiresAt",
           "documentId",
-          "documentRecipientId"
+          "documentRecipientId",
+          "origin"
         ]
       },
       "NotificationDto": {
