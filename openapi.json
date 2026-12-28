@@ -2194,6 +2194,9 @@
           },
           "404": {
             "description": "Template not found"
+          },
+          "422": {
+            "description": "The sender's fields are not filled in properly: `SENDER_VALUES_MISSING` lists the required ones left out in `fields`; `SENDER_VALUES_INVALID` lists unknown keys and values that do not fit in `issues`."
           }
         },
         "security": [
@@ -2383,6 +2386,9 @@
           },
           "404": {
             "description": "Document not found"
+          },
+          "422": {
+            "description": "The sender's fields are not filled in properly: `SENDER_VALUES_MISSING` lists the required ones left out in `fields`; `SENDER_VALUES_INVALID` lists unknown keys and values that do not fit in `issues`."
           }
         },
         "security": [
@@ -7810,6 +7816,29 @@
               }
             ]
           },
+          "senderValues": {
+            "type": "object",
+            "description": "Values for the template fields the sender fills in, keyed by field key. These are the fields whose `recipientKey` is `\"$sender\"` in the template version's content. Every signer sees them as fixed text. A field left out takes the template's default; an empty string leaves an optional field blank. Dates are `YYYY-MM-DD`; a dropdown takes one of its options and a radio group the `value` of one of its options. A checkbox group takes a JSON array of option values, written as a string: `\"[\\\"email\\\",\\\"phone\\\"]\"`. When updating a document, only the keys sent change.",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "example": {
+              "monthly_fee": 2500,
+              "start_date": "2026-01-15",
+              "billing": "monthly",
+              "contact_by": "[\"email\",\"phone\"]"
+            }
+          },
           "recipients": {
             "description": "Everyone involved with the document, in signing order — those who sign, those who must view and confirm, and those who just receive a copy. At least one must sign or view.",
             "minItems": 1,
@@ -8092,6 +8121,16 @@
               }
             ]
           },
+          "senderValues": {
+            "type": "object",
+            "description": "What the sender filled in, by field key. Absent when the template asks the sender for nothing. Every value is a string; a checkbox group's is a JSON array of the option values chosen, or empty for none.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "monthly_fee": "2500"
+            }
+          },
           "recipients": {
             "type": "array",
             "items": {
@@ -8219,6 +8258,29 @@
                 "$ref": "#/components/schemas/ExpirySettingsDto"
               }
             ]
+          },
+          "senderValues": {
+            "type": "object",
+            "description": "Values for the template fields the sender fills in, keyed by field key. These are the fields whose `recipientKey` is `\"$sender\"` in the template version's content. Every signer sees them as fixed text. A field left out takes the template's default; an empty string leaves an optional field blank. Dates are `YYYY-MM-DD`; a dropdown takes one of its options and a radio group the `value` of one of its options. A checkbox group takes a JSON array of option values, written as a string: `\"[\\\"email\\\",\\\"phone\\\"]\"`. When updating a document, only the keys sent change.",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "example": {
+              "monthly_fee": 2500,
+              "start_date": "2026-01-15",
+              "billing": "monthly",
+              "contact_by": "[\"email\",\"phone\"]"
+            }
           },
           "recipients": {
             "description": "Everyone involved with the document, in signing order — those who sign, those who must view and confirm, and those who just receive a copy. At least one must sign or view.",
@@ -8767,6 +8829,15 @@
           "order": {
             "type": "integer",
             "description": "Signing order (0-based)"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "signer",
+              "cc",
+              "viewer"
+            ],
+            "description": "What they do with the document: sign it, only receive a copy (`cc`), or only view it. Absent means signer."
           }
         },
         "required": [
@@ -8794,7 +8865,8 @@
             "type": "string"
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "description": "Category slug, e.g. `employment-hr`"
           },
           "tags": {
             "type": "array",
@@ -8815,6 +8887,27 @@
           "sortOrder": {
             "type": "integer"
           },
+          "featured": {
+            "type": "boolean",
+            "description": "Featured entries are listed first, then by `sortOrder`."
+          },
+          "jurisdiction": {
+            "type": "string",
+            "description": "Where the text is written for, e.g. `US` or `US-CA`. Absent for jurisdiction-neutral templates."
+          },
+          "license": {
+            "type": "string",
+            "description": "Licence of the source text, e.g. `CC-BY-4.0`."
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Credit line the licence requires."
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the source text was published."
+          },
           "sourceKind": {
             "type": "string",
             "enum": [
@@ -8824,7 +8917,7 @@
             "description": "`document` for content-native rich-text templates, `pdf` for templates built on an uploaded file."
           },
           "recipients": {
-            "description": "Signers, with the colours their fields are drawn in.",
+            "description": "Everyone on the template, with the colours their fields are drawn in.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GalleryRecipientDto"
@@ -8854,6 +8947,7 @@
           "pageCount",
           "planTier",
           "sortOrder",
+          "featured",
           "sourceKind",
           "recipients",
           "fieldCount"
