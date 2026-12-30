@@ -702,9 +702,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -745,9 +742,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -792,9 +786,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -828,9 +819,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -876,9 +864,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -922,9 +907,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -1452,9 +1434,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -1516,9 +1495,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -1552,9 +1528,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -1583,9 +1556,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -1612,9 +1582,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -1644,9 +1611,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -1678,9 +1642,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -1711,9 +1672,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -1742,9 +1700,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -1783,9 +1738,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -1823,9 +1775,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -1888,9 +1837,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -1931,9 +1877,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -1983,9 +1926,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2016,9 +1956,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2058,9 +1995,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2102,9 +2036,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2144,9 +2075,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2200,9 +2128,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2277,9 +2202,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2327,9 +2249,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2393,9 +2312,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2434,9 +2350,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2489,9 +2402,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2542,9 +2452,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2607,9 +2514,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2660,9 +2564,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2721,9 +2622,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2771,9 +2669,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -2826,9 +2721,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2876,9 +2768,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -2902,9 +2791,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -3251,9 +3137,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -3295,9 +3178,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -3356,9 +3236,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -3403,9 +3280,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -3463,9 +3337,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -3504,9 +3375,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -3555,9 +3423,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -3766,9 +3631,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -3812,9 +3674,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -3854,9 +3713,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -3904,9 +3760,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -3926,9 +3779,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -3956,9 +3806,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -3989,9 +3836,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -4019,9 +3863,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -4041,9 +3882,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -4065,9 +3903,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -4087,9 +3922,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -4129,9 +3961,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4162,9 +3991,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4208,9 +4034,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4260,9 +4083,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4293,9 +4113,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4338,9 +4155,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4381,9 +4195,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4428,9 +4239,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4482,9 +4290,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4519,9 +4324,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4536,7 +4338,7 @@
     },
     "/v1/integrations/oauth/complete": {
       "post": {
-        "description": "Called by the web `/oauth/callback` page with the provider's `code` and `state`. The workspace comes from the signed state, not the `X-Workspace-Id` header. The state also says whether this is a workspace connection or a person's own storage connection; for the latter `workspaceId` and `connection` are null and `personal` is true. Signed-in users only; API keys get 403.",
+        "description": "Called by the web `/oauth/callback` page with the provider's `code` and `state`. The workspace comes from the signed state. The state also says whether this is a workspace connection or a person's own storage connection; for the latter `workspaceId` and `connection` are null and `personal` is true. Signed-in users only; API keys get 403.",
         "operationId": "Integrations_complete",
         "parameters": [],
         "requestBody": {
@@ -4568,9 +4370,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4634,9 +4433,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4670,9 +4466,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4718,9 +4511,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4764,9 +4554,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4821,9 +4608,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4868,9 +4652,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -4878,6 +4659,120 @@
           }
         ],
         "summary": "Open the Google Drive folder picker",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/v1/integrations/connections/{id}/folders": {
+      "get": {
+        "description": "Folders of the connected OneDrive, Dropbox or Box account, one level at a time, so an admin can choose where signed documents are saved. Google Drive uses its own picker. Signed-in users only; API keys get 403.",
+        "operationId": "Integrations_listStorageFolders",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "OneDrive, Dropbox or Box connection ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folderId",
+            "required": false,
+            "in": "query",
+            "description": "Folder to look inside, an `id` from a previous listing. Omit for the top of the account.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page, sent with the same `folderId`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageFolderListingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a browsable storage connection, access expired, or the folder is gone"
+          }
+        },
+        "security": [
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List folders of a connected storage account",
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "post": {
+        "description": "Creates a folder in the connected OneDrive, Dropbox or Box account while an admin chooses where signed documents are saved. A folder that already has the name is returned instead. Signed-in users only; API keys get 403.",
+        "operationId": "Integrations_createStorageFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "OneDrive, Dropbox or Box connection ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStorageFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageFolderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a storage connection, access expired, or the folder cannot be created there"
+          }
+        },
+        "security": [
+          {
+            "clerk-jwt": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a folder in a connected storage account",
         "tags": [
           "Integrations"
         ]
@@ -4911,9 +4806,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -4966,9 +4858,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -5000,9 +4889,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -5044,9 +4930,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -5120,9 +5003,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -5167,9 +5047,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -5204,9 +5081,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -5234,9 +5108,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -5274,9 +5145,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -5310,9 +5178,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -5390,9 +5255,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -5454,9 +5316,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -5629,9 +5488,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           },
           {
@@ -5676,9 +5532,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -5708,9 +5561,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -5738,9 +5588,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           },
@@ -5789,9 +5636,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -5842,9 +5686,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "api-key": []
           }
@@ -5900,9 +5741,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -5929,9 +5767,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -5970,9 +5805,6 @@
         },
         "security": [
           {
-            "workspace-id": []
-          },
-          {
             "clerk-jwt": []
           }
         ],
@@ -5992,9 +5824,6 @@
           }
         },
         "security": [
-          {
-            "workspace-id": []
-          },
           {
             "clerk-jwt": []
           }
@@ -6392,19 +6221,13 @@
         "scheme": "bearer",
         "bearerFormat": "API key",
         "type": "http",
-        "description": "**Recommended.** Signvoy API key. Create one in Workspace Settings → API Keys and pass it as `Authorization: Bearer sk_live_...`. The key implies its workspace, so `X-Workspace-Id` is optional when using an API key."
+        "description": "**Recommended.** Signvoy API key. Create one in Workspace Settings → API Keys and pass it as `Authorization: Bearer sk_live_...`. Each key works only in the workspace it was created in."
       },
       "clerk-jwt": {
         "scheme": "bearer",
         "bearerFormat": "Clerk JWT",
         "type": "http",
         "description": "Clerk session JWT — used internally by the Signvoy dashboard. Not recommended for external integrations; use an API key instead."
-      },
-      "workspace-id": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "X-Workspace-Id",
-        "description": "Workspace ID for multi-tenancy. Optional when authenticating with an API key (the key already implies its workspace)."
       }
     },
     "schemas": {
@@ -8137,33 +7960,6 @@
               "$ref": "#/components/schemas/DocumentRecipientDto"
             }
           },
-          "previewPins": {
-            "type": "array",
-            "description": "Positions (percent of page) of up to 8 fields on page 1 of the pinned template version, for list thumbnails. `recipientKey` matches `recipients[].roleKey`. Only returned by the list endpoint.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "recipientKey": {
-                  "type": "string"
-                },
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "id",
-                "recipientKey",
-                "x",
-                "y"
-              ]
-            }
-          },
           "sendBlockers": {
             "type": "array",
             "description": "Reasons a draft cannot yet be sent. Empty array when the document is ready to send or is not in draft state.",
@@ -9403,7 +9199,7 @@
           },
           "folderPicker": {
             "type": "boolean",
-            "description": "Google Drive only: whether admins can choose an existing folder with the Google Picker"
+            "description": "Storage providers only: whether admins can choose an existing folder to save into"
           }
         },
         "required": [
@@ -9591,6 +9387,59 @@
           "accessToken",
           "developerKey",
           "appId"
+        ]
+      },
+      "StorageFolderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque provider id: send it as `folderId`, here or in a binding's config"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "StorageFolderListingDto": {
+        "type": "object",
+        "properties": {
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageFolderDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Send as `cursor` for the next page; null on the last one"
+          }
+        },
+        "required": [
+          "folders",
+          "nextCursor"
+        ]
+      },
+      "CreateStorageFolderDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Signed contracts"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Folder to create it in. Omit for the top of the account."
+          }
+        },
+        "required": [
+          "name"
         ]
       },
       "CreateIntegrationBindingDto": {
