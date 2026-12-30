@@ -5673,7 +5673,7 @@
             }
           },
           "400": {
-            "description": "Missing or invalid `origin`, document not in 'sent' state, or recipient already signed"
+            "description": "Missing or invalid `origin`, document not in 'sent' or 'in_progress' state, or recipient already signed"
           },
           "403": {
             "description": "Document does not belong to this workspace"
